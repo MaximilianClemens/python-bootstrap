@@ -8,7 +8,7 @@ This repository automatically syncs with the latest Bootstrap distribution files
 **✨ NEW: Now installable as a Python package!**
 
 ```bash
-pip install bootstrap-wrapper==5.3.8
+pip install bootstrap-wrapper==5.3.9
 ```
 
 ## Bootstrap Assets
@@ -20,7 +20,7 @@ This repository automatically syncs with the latest Bootstrap distribution files
 #### Install from PyPI (Recommended)
 
 ```bash
-pip install bootstrap-wrapper==5.3.8
+pip install bootstrap-wrapper==5.3.9
 ```
 
 #### Usage in Web Frameworks
