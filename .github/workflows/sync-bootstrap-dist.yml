@@ -1,9 +1,6 @@
 name: Sync Bootstrap Dist
 
 'on':
-  schedule:
-    # Run weekly on Mondays at 09:00 UTC
-    - cron: '0 9 * * *'
   workflow_dispatch:
     # Allow manual triggering with force update option
     inputs:
@@ -19,6 +16,7 @@ name: Sync Bootstrap Dist
 permissions:
   contents: write
   pull-requests: write
+  actions: write
 
 jobs:
   sync-bootstrap:
@@ -94,6 +92,11 @@ jobs:
           
           # Write version file
           echo "${{ steps.bootstrap-release.outputs.version }}" > bootstrap/version.txt
+          
+          # Keep the pinned version in the README install commands current
+          VERSION="${{ steps.bootstrap-release.outputs.version }}"
+          CLEAN_VERSION=${VERSION#v}
+          sed -i -E "s/(bootstrap-wrapper==)[0-9][0-9A-Za-z.]*/\\1${CLEAN_VERSION}/g" README.md
           
           echo "Bootstrap ${{ steps.bootstrap-release.outputs.version }} extracted successfully"
 
@@ -201,6 +204,16 @@ jobs:
           *This release was automatically generated when Bootstrap ${{ steps.bootstrap-release.outputs.version }} was detected.*"
           
           echo "✅ GitHub release created for tag ${{ steps.create-tag.outputs.tag_name }}"
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Trigger PyPI publish
+        if: steps.check-version.outputs.update_needed == 'true' && steps.create-tag.outputs.tag_name != ''
+        run: |
+          # The merge, tag and release above were made with GITHUB_TOKEN and
+          # therefore start no workflow, so the publish workflow is started explicitly.
+          gh workflow run publish.yml --ref main
+          echo "✅ Publish workflow triggered"
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
